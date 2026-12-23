@@ -104,8 +104,17 @@ export function itensDeAreas(params: {
           : ['sem grandes mudanças', conselhos[2]];
     const casa = casaNoCeu(planeta);
     const onde = casa ? `${textos[casa - 1]} ` : '';
+    // Vários movimentos podem cair no mesmo dia: vale o saldo, para ele entrar em uma lista só.
+    const saldoDoDia = new Map<string, number>();
+    for (const r of relevantes) {
+      for (const dia of new Set(r.fortes.map((d) => d.slice(0, 10)))) {
+        saldoDoDia.set(dia, (saldoDoDia.get(dia) ?? 0) + sinal(r.transito));
+      }
+    }
     const dias = (bom: number) =>
-      [...new Set(relevantes.filter((r) => sinal(r.transito) === bom).flatMap((r) => r.fortes.map((d) => d.slice(0, 10))))]
+      [...saldoDoDia]
+        .filter(([, total]) => Math.sign(total) === bom)
+        .map(([dia]) => dia)
         .sort()
         .slice(0, 4)
         .map((d) => d.split('-').reverse().join('/'));

@@ -69,6 +69,18 @@ describe('ano civil', () => {
     expect(datas.filter((d) => !d.endsWith('2027'))).toEqual([]);
   });
 
+  it('não lista o mesmo dia como bom e de atenção', () => {
+    for (const divisao of ['meses', 'semanas'] as const) {
+      const { secoes } = interpretar(buildCivilYearView(ctx, 2027, new TimelineStore(ctx), divisao));
+      for (const item of secoes.flatMap((s) => s.itens)) {
+        const lista = (rotulo: string) =>
+          item.texto.match(new RegExp(`${rotulo}: ([\\d/, ]+)`))?.[1].split(', ') ?? [];
+        const atencao = lista('Dias de atenção');
+        expect(lista('Dias bons').filter((d) => atencao.includes(d))).toEqual([]);
+      }
+    }
+  });
+
   it('recusa ano anterior ao nascimento', () => {
     expect(() => buildCivilYearView(ctx, 1980, new TimelineStore(ctx))).toThrow(/anterior ao nascimento/);
   });
