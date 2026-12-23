@@ -1,0 +1,5 @@
+node_modules/
+dist/
+saida/
+.DS_Store
+*.log

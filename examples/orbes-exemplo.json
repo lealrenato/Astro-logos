@@ -1,0 +1,18 @@
+{
+  "natal": {
+    "conjuncao": 8,
+    "oposicao": 8,
+    "trigono": 7,
+    "quadratura": 7,
+    "sextil": 5,
+    "bonusLuminar": 2
+  },
+  "transito": {
+    "conjuncao": 6,
+    "oposicao": 6,
+    "trigono": 5,
+    "quadratura": 5,
+    "sextil": 3,
+    "bonusLuminar": 1
+  }
+}

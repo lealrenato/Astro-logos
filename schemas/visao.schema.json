@@ -1,0 +1,1978 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://astrologos.local/schemas/visao.schema.json",
+  "title": "Documento astrológico — astrologos",
+  "description": "Valida o JSON produzido pelo CLI astrologos: documento natal e visões de ano solar, mês solar, semana e dia.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/visao"
+    },
+    {
+      "$ref": "#/$defs/documentoNatal"
+    }
+  ],
+  "$defs": {
+    "orbProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conjuncao",
+        "oposicao",
+        "trigono",
+        "quadratura",
+        "sextil",
+        "bonusLuminar"
+      ],
+      "properties": {
+        "conjuncao": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "oposicao": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "trigono": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "quadratura": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "sextil": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "bonusLuminar": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 20
+        }
+      }
+    },
+    "proveniencia": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "efemeride",
+        "versaoEfemeride",
+        "regras",
+        "orbes",
+        "baseFusos",
+        "icu"
+      ],
+      "properties": {
+        "efemeride": {
+          "type": "string",
+          "minLength": 1
+        },
+        "versaoEfemeride": {
+          "type": "string",
+          "minLength": 1
+        },
+        "regras": {
+          "type": "string",
+          "minLength": 1
+        },
+        "orbes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "natal",
+            "transito"
+          ],
+          "properties": {
+            "natal": {
+              "$ref": "#/$defs/orbProfile"
+            },
+            "transito": {
+              "$ref": "#/$defs/orbProfile"
+            }
+          }
+        },
+        "baseFusos": {
+          "type": "string",
+          "minLength": 1
+        },
+        "icu": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "nascimento": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dataLocal",
+        "horaLocal",
+        "fuso",
+        "utcOffsetMinutos",
+        "instanteUtc",
+        "latitude",
+        "longitude"
+      ],
+      "properties": {
+        "nome": {
+          "type": "string",
+          "minLength": 1
+        },
+        "dataLocal": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "horaLocal": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}:\\d{2}$"
+        },
+        "fuso": {
+          "type": "string",
+          "minLength": 1
+        },
+        "utcOffsetMinutos": {
+          "type": "integer",
+          "minimum": -840,
+          "maximum": 840
+        },
+        "instanteUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "latitude": {
+          "type": "number",
+          "minimum": -89.5,
+          "maximum": 89.5
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "local": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "posicao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "longitude",
+        "signo",
+        "indiceSigno",
+        "grauNoSigno",
+        "grauFormatado",
+        "posicaoFormatada"
+      ],
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "signo": {
+          "type": "string",
+          "enum": [
+            "Áries",
+            "Touro",
+            "Gêmeos",
+            "Câncer",
+            "Leão",
+            "Virgem",
+            "Libra",
+            "Escorpião",
+            "Sagitário",
+            "Capricórnio",
+            "Aquário",
+            "Peixes"
+          ]
+        },
+        "indiceSigno": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 11
+        },
+        "grauNoSigno": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 30
+        },
+        "grauFormatado": {
+          "type": "string",
+          "pattern": "^\\d{1,2}°[0-5]\\d′$"
+        },
+        "posicaoFormatada": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "corpo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "longitude",
+        "signo",
+        "indiceSigno",
+        "grauNoSigno",
+        "grauFormatado",
+        "posicaoFormatada",
+        "corpo",
+        "velocidadeGrausDia",
+        "retrogrado",
+        "latitudeEcliptica",
+        "casa"
+      ],
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "signo": {
+          "type": "string",
+          "enum": [
+            "Áries",
+            "Touro",
+            "Gêmeos",
+            "Câncer",
+            "Leão",
+            "Virgem",
+            "Libra",
+            "Escorpião",
+            "Sagitário",
+            "Capricórnio",
+            "Aquário",
+            "Peixes"
+          ]
+        },
+        "indiceSigno": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 11
+        },
+        "grauNoSigno": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 30
+        },
+        "grauFormatado": {
+          "type": "string",
+          "pattern": "^\\d{1,2}°[0-5]\\d′$"
+        },
+        "posicaoFormatada": {
+          "type": "string",
+          "minLength": 1
+        },
+        "corpo": {
+          "type": "string",
+          "enum": [
+            "Sol",
+            "Lua",
+            "Mercúrio",
+            "Vênus",
+            "Marte",
+            "Júpiter",
+            "Saturno",
+            "Urano",
+            "Netuno",
+            "Plutão"
+          ]
+        },
+        "velocidadeGrausDia": {
+          "type": "number"
+        },
+        "retrogrado": {
+          "type": "boolean"
+        },
+        "latitudeEcliptica": {
+          "type": "number"
+        },
+        "casa": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        }
+      }
+    },
+    "angulo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "longitude",
+        "signo",
+        "indiceSigno",
+        "grauNoSigno",
+        "grauFormatado",
+        "posicaoFormatada",
+        "angulo",
+        "casa"
+      ],
+      "properties": {
+        "longitude": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 360
+        },
+        "signo": {
+          "type": "string",
+          "enum": [
+            "Áries",
+            "Touro",
+            "Gêmeos",
+            "Câncer",
+            "Leão",
+            "Virgem",
+            "Libra",
+            "Escorpião",
+            "Sagitário",
+            "Capricórnio",
+            "Aquário",
+            "Peixes"
+          ]
+        },
+        "indiceSigno": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 11
+        },
+        "grauNoSigno": {
+          "type": "number",
+          "minimum": 0,
+          "exclusiveMaximum": 30
+        },
+        "grauFormatado": {
+          "type": "string",
+          "pattern": "^\\d{1,2}°[0-5]\\d′$"
+        },
+        "posicaoFormatada": {
+          "type": "string",
+          "minLength": 1
+        },
+        "angulo": {
+          "type": "string",
+          "enum": [
+            "Ascendente",
+            "Meio do Céu",
+            "Descendente",
+            "Fundo do Céu"
+          ]
+        },
+        "casa": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        }
+      }
+    },
+    "casa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numero",
+        "signo",
+        "indiceSigno",
+        "cuspide",
+        "cuspideFormatada"
+      ],
+      "properties": {
+        "numero": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "signo": {
+          "type": "string",
+          "enum": [
+            "Áries",
+            "Touro",
+            "Gêmeos",
+            "Câncer",
+            "Leão",
+            "Virgem",
+            "Libra",
+            "Escorpião",
+            "Sagitário",
+            "Capricórnio",
+            "Aquário",
+            "Peixes"
+          ]
+        },
+        "indiceSigno": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 11
+        },
+        "cuspide": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 330
+        },
+        "cuspideFormatada": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "aspecto": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corpoA",
+        "corpoB",
+        "aspecto",
+        "angulo",
+        "orbe",
+        "aplicacao"
+      ],
+      "properties": {
+        "corpoA": {
+          "type": "string",
+          "enum": [
+            "Sol",
+            "Lua",
+            "Mercúrio",
+            "Vênus",
+            "Marte",
+            "Júpiter",
+            "Saturno",
+            "Urano",
+            "Netuno",
+            "Plutão"
+          ]
+        },
+        "corpoB": {
+          "type": "string",
+          "enum": [
+            "Sol",
+            "Lua",
+            "Mercúrio",
+            "Vênus",
+            "Marte",
+            "Júpiter",
+            "Saturno",
+            "Urano",
+            "Netuno",
+            "Plutão"
+          ]
+        },
+        "aspecto": {
+          "type": "string",
+          "enum": [
+            "conjunção",
+            "sextil",
+            "quadratura",
+            "trígono",
+            "oposição"
+          ]
+        },
+        "angulo": {
+          "type": "number",
+          "enum": [
+            0,
+            60,
+            90,
+            120,
+            180
+          ]
+        },
+        "orbe": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "aplicacao": {
+          "type": "string",
+          "enum": [
+            "aplicativo",
+            "separativo",
+            "exato",
+            "estacionario"
+          ]
+        }
+      }
+    },
+    "mapa": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "corpos",
+        "angulos",
+        "casas",
+        "aspectos"
+      ],
+      "properties": {
+        "corpos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/corpo"
+          },
+          "minItems": 10,
+          "maxItems": 10
+        },
+        "angulos": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "ascendente",
+            "meioDoCeu",
+            "descendente",
+            "fundoDoCeu"
+          ],
+          "properties": {
+            "ascendente": {
+              "$ref": "#/$defs/angulo"
+            },
+            "meioDoCeu": {
+              "$ref": "#/$defs/angulo"
+            },
+            "descendente": {
+              "$ref": "#/$defs/angulo"
+            },
+            "fundoDoCeu": {
+              "$ref": "#/$defs/angulo"
+            }
+          }
+        },
+        "casas": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/casa"
+          },
+          "minItems": 12,
+          "maxItems": 12
+        },
+        "aspectos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/aspecto"
+          }
+        }
+      }
+    },
+    "profeccao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tipo",
+        "inicioUtc",
+        "fimUtc",
+        "inicioLocal",
+        "fimLocal",
+        "inicioSolarUtc",
+        "fimSolarUtc",
+        "inicioSolarLocal",
+        "fimSolarLocal",
+        "signo",
+        "casa",
+        "senhor"
+      ],
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "anual",
+            "mensal"
+          ]
+        },
+        "inicioUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fimUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inicioLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fimLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inicioSolarUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fimSolarUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inicioSolarLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fimSolarLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "signo": {
+          "type": "string",
+          "enum": [
+            "Áries",
+            "Touro",
+            "Gêmeos",
+            "Câncer",
+            "Leão",
+            "Virgem",
+            "Libra",
+            "Escorpião",
+            "Sagitário",
+            "Capricórnio",
+            "Aquário",
+            "Peixes"
+          ]
+        },
+        "casa": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "senhor": {
+          "type": "string",
+          "enum": [
+            "Sol",
+            "Lua",
+            "Mercúrio",
+            "Vênus",
+            "Marte",
+            "Júpiter",
+            "Saturno",
+            "Urano",
+            "Netuno",
+            "Plutão"
+          ]
+        },
+        "idade": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "numeroMes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "anual"
+              }
+            },
+            "required": [
+              "tipo"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "idade"
+            ],
+            "not": {
+              "required": [
+                "numeroMes"
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "mensal"
+              }
+            },
+            "required": [
+              "tipo"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "required": [
+              "numeroMes"
+            ],
+            "not": {
+              "required": [
+                "idade"
+              ],
+              "type": "object"
+            },
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "eventoRetornoSolar": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "instanteUtc",
+        "instanteLocal",
+        "tipo",
+        "descricao",
+        "posicao",
+        "casaNatal",
+        "idade"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "const": "retornoSolar"
+        },
+        "descricao": {
+          "type": "string",
+          "minLength": 1
+        },
+        "posicao": {
+          "$ref": "#/$defs/posicao"
+        },
+        "casaNatal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "idade": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "aspectoAoLunacao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "alvo",
+        "tipoAlvo",
+        "aspecto",
+        "orbe"
+      ],
+      "properties": {
+        "alvo": {
+          "type": "string",
+          "enum": [
+            "Sol",
+            "Lua",
+            "Mercúrio",
+            "Vênus",
+            "Marte",
+            "Júpiter",
+            "Saturno",
+            "Urano",
+            "Netuno",
+            "Plutão",
+            "Ascendente",
+            "Meio do Céu"
+          ]
+        },
+        "tipoAlvo": {
+          "type": "string",
+          "enum": [
+            "planeta",
+            "angulo"
+          ]
+        },
+        "aspecto": {
+          "type": "string",
+          "enum": [
+            "conjunção",
+            "sextil",
+            "quadratura",
+            "trígono",
+            "oposição"
+          ]
+        },
+        "orbe": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        }
+      }
+    },
+    "eventoLunacao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "instanteUtc",
+        "instanteLocal",
+        "tipo",
+        "descricao",
+        "posicao",
+        "casaNatal",
+        "aspectosAosPontosNatais"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "luaNova",
+            "luaCheia"
+          ]
+        },
+        "descricao": {
+          "type": "string",
+          "minLength": 1
+        },
+        "posicao": {
+          "$ref": "#/$defs/posicao"
+        },
+        "casaNatal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "aspectosAosPontosNatais": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/aspectoAoLunacao"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "luaNova"
+              }
+            },
+            "required": [
+              "tipo"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^lua-nova-",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "luaCheia"
+              }
+            },
+            "required": [
+              "tipo"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "id": {
+                "pattern": "^lua-cheia-",
+                "type": "string"
+              }
+            },
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "eventoIngresso": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "instanteUtc",
+        "instanteLocal",
+        "tipo",
+        "descricao",
+        "corpo",
+        "signoAnterior",
+        "signoNovo",
+        "posicao",
+        "casaNatal",
+        "retrogrado"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "const": "ingresso"
+        },
+        "descricao": {
+          "type": "string",
+          "minLength": 1
+        },
+        "corpo": {
+          "type": "string",
+          "enum": [
+            "Sol",
+            "Lua",
+            "Mercúrio",
+            "Vênus",
+            "Marte",
+            "Júpiter",
+            "Saturno",
+            "Urano",
+            "Netuno",
+            "Plutão"
+          ]
+        },
+        "signoAnterior": {
+          "type": "string",
+          "enum": [
+            "Áries",
+            "Touro",
+            "Gêmeos",
+            "Câncer",
+            "Leão",
+            "Virgem",
+            "Libra",
+            "Escorpião",
+            "Sagitário",
+            "Capricórnio",
+            "Aquário",
+            "Peixes"
+          ]
+        },
+        "signoNovo": {
+          "type": "string",
+          "enum": [
+            "Áries",
+            "Touro",
+            "Gêmeos",
+            "Câncer",
+            "Leão",
+            "Virgem",
+            "Libra",
+            "Escorpião",
+            "Sagitário",
+            "Capricórnio",
+            "Aquário",
+            "Peixes"
+          ]
+        },
+        "posicao": {
+          "$ref": "#/$defs/posicao"
+        },
+        "casaNatal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "retrogrado": {
+          "type": "boolean"
+        }
+      }
+    },
+    "eventoEstacao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "instanteUtc",
+        "instanteLocal",
+        "tipo",
+        "descricao",
+        "corpo",
+        "estacao",
+        "posicao",
+        "casaNatal"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "const": "estacao"
+        },
+        "descricao": {
+          "type": "string",
+          "minLength": 1
+        },
+        "corpo": {
+          "type": "string",
+          "enum": [
+            "Sol",
+            "Lua",
+            "Mercúrio",
+            "Vênus",
+            "Marte",
+            "Júpiter",
+            "Saturno",
+            "Urano",
+            "Netuno",
+            "Plutão"
+          ]
+        },
+        "estacao": {
+          "type": "string",
+          "enum": [
+            "retrograda",
+            "direta"
+          ]
+        },
+        "posicao": {
+          "$ref": "#/$defs/posicao"
+        },
+        "casaNatal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        }
+      }
+    },
+    "eventoTransitoExato": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "instanteUtc",
+        "instanteLocal",
+        "tipo",
+        "descricao",
+        "transitante",
+        "alvo",
+        "tipoAlvo",
+        "aspecto",
+        "anguloAspecto",
+        "posicaoTransitante",
+        "casaNatal",
+        "retrogrado",
+        "acertoNoAno",
+        "totalAcertosNoAno"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "tipo": {
+          "const": "transitoExato"
+        },
+        "descricao": {
+          "type": "string",
+          "minLength": 1
+        },
+        "transitante": {
+          "type": "string",
+          "enum": [
+            "Sol",
+            "Mercúrio",
+            "Vênus",
+            "Marte",
+            "Júpiter",
+            "Saturno",
+            "Urano",
+            "Netuno",
+            "Plutão"
+          ]
+        },
+        "alvo": {
+          "type": "string",
+          "enum": [
+            "Sol",
+            "Lua",
+            "Mercúrio",
+            "Vênus",
+            "Marte",
+            "Júpiter",
+            "Saturno",
+            "Urano",
+            "Netuno",
+            "Plutão",
+            "Ascendente",
+            "Meio do Céu"
+          ]
+        },
+        "tipoAlvo": {
+          "type": "string",
+          "enum": [
+            "planeta",
+            "angulo"
+          ]
+        },
+        "aspecto": {
+          "type": "string",
+          "enum": [
+            "conjunção",
+            "sextil",
+            "quadratura",
+            "trígono",
+            "oposição"
+          ]
+        },
+        "anguloAspecto": {
+          "type": "number",
+          "enum": [
+            0,
+            60,
+            90,
+            120,
+            180
+          ]
+        },
+        "posicaoTransitante": {
+          "$ref": "#/$defs/posicao"
+        },
+        "casaNatal": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "retrogrado": {
+          "type": "boolean"
+        },
+        "acertoNoAno": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "totalAcertosNoAno": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "evento": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/eventoRetornoSolar"
+        },
+        {
+          "$ref": "#/$defs/eventoLunacao"
+        },
+        {
+          "$ref": "#/$defs/eventoIngresso"
+        },
+        {
+          "$ref": "#/$defs/eventoEstacao"
+        },
+        {
+          "$ref": "#/$defs/eventoTransitoExato"
+        }
+      ]
+    },
+    "transitoAtivo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tipo",
+        "transitante",
+        "alvo",
+        "tipoAlvo",
+        "aspecto",
+        "anguloAspecto",
+        "orbe",
+        "inicioUtc",
+        "fimUtc",
+        "inicioLocal",
+        "fimLocal",
+        "janelaCompletaInicioLocal",
+        "janelaCompletaFimLocal",
+        "ativoAntesDoPeriodo",
+        "ativoDepoisDoPeriodo",
+        "acertosNoPeriodo",
+        "acertosNaJanela"
+      ],
+      "properties": {
+        "tipo": {
+          "const": "transitoAtivo"
+        },
+        "transitante": {
+          "type": "string",
+          "enum": [
+            "Sol",
+            "Mercúrio",
+            "Vênus",
+            "Marte",
+            "Júpiter",
+            "Saturno",
+            "Urano",
+            "Netuno",
+            "Plutão"
+          ]
+        },
+        "alvo": {
+          "type": "string",
+          "enum": [
+            "Sol",
+            "Lua",
+            "Mercúrio",
+            "Vênus",
+            "Marte",
+            "Júpiter",
+            "Saturno",
+            "Urano",
+            "Netuno",
+            "Plutão",
+            "Ascendente",
+            "Meio do Céu"
+          ]
+        },
+        "tipoAlvo": {
+          "type": "string",
+          "enum": [
+            "planeta",
+            "angulo"
+          ]
+        },
+        "aspecto": {
+          "type": "string",
+          "enum": [
+            "conjunção",
+            "sextil",
+            "quadratura",
+            "trígono",
+            "oposição"
+          ]
+        },
+        "anguloAspecto": {
+          "type": "number",
+          "enum": [
+            0,
+            60,
+            90,
+            120,
+            180
+          ]
+        },
+        "orbe": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 30
+        },
+        "inicioUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fimUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inicioLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fimLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "janelaCompletaInicioLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "janelaCompletaFimLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ativoAntesDoPeriodo": {
+          "type": "boolean"
+        },
+        "ativoDepoisDoPeriodo": {
+          "type": "boolean"
+        },
+        "acertosNoPeriodo": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "acertosNaJanela": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "local": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "latitude",
+        "longitude"
+      ],
+      "properties": {
+        "latitude": {
+          "type": "number",
+          "minimum": -89.5,
+          "maximum": 89.5
+        },
+        "longitude": {
+          "type": "number",
+          "minimum": -180,
+          "maximum": 180
+        },
+        "nome": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "periodo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tipo",
+        "rotulo",
+        "inicioUtc",
+        "fimUtc",
+        "inicioLocal",
+        "fimLocal",
+        "duracaoDias"
+      ],
+      "properties": {
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ano",
+            "mes",
+            "semana",
+            "dia"
+          ]
+        },
+        "rotulo": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inicioUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fimUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inicioLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fimLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "duracaoDias": {
+          "type": "number",
+          "minimum": 0
+        },
+        "anoAniversario": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "numeroMes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "totalMeses": {
+          "const": 12
+        },
+        "dataLocal": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    },
+    "retornoSolarDetalhe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instanteUtc",
+        "instanteLocal",
+        "local",
+        "mapa"
+      ],
+      "properties": {
+        "instanteUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "local": {
+          "$ref": "#/$defs/local"
+        },
+        "mapa": {
+          "$ref": "#/$defs/mapa"
+        }
+      }
+    },
+    "mesDetalhe": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numeroMes",
+        "totalMeses",
+        "periodo",
+        "profeccaoAnual",
+        "profeccaoMensal",
+        "eventos",
+        "transitosAtivos"
+      ],
+      "properties": {
+        "numeroMes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "totalMeses": {
+          "const": 12
+        },
+        "periodo": {
+          "$ref": "#/$defs/periodo"
+        },
+        "profeccaoAnual": {
+          "$ref": "#/$defs/profeccao"
+        },
+        "profeccaoMensal": {
+          "$ref": "#/$defs/profeccao"
+        },
+        "eventos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evento"
+          }
+        },
+        "transitosAtivos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/transitoAtivo"
+          }
+        }
+      }
+    },
+    "semanaCalendario": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inicioUtc",
+        "fimUtc",
+        "inicioLocal",
+        "fimLocal"
+      ],
+      "properties": {
+        "inicioUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fimUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "inicioLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fimLocal": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "mapaDoInstante": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instanteUtc",
+        "instanteLocal",
+        "local",
+        "mapa",
+        "profeccaoAnual",
+        "profeccaoMensal"
+      ],
+      "properties": {
+        "instanteUtc": {
+          "type": "string",
+          "minLength": 1
+        },
+        "instanteLocal": {
+          "type": "string",
+          "minLength": 1
+        },
+        "local": {
+          "$ref": "#/$defs/local"
+        },
+        "mapa": {
+          "$ref": "#/$defs/mapa"
+        },
+        "profeccaoAnual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/profeccao"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "profeccaoMensal": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/profeccao"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "detalhes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "properties": {
+        "retornoSolar": {
+          "$ref": "#/$defs/retornoSolarDetalhe"
+        },
+        "meses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/mesDetalhe"
+          }
+        },
+        "numeroMes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "totalMeses": {
+          "const": 12
+        },
+        "semanaCalendario": {
+          "$ref": "#/$defs/semanaCalendario"
+        },
+        "mapaDoInstante": {
+          "$ref": "#/$defs/mapaDoInstante"
+        },
+        "horaInformada": {
+          "type": "boolean"
+        }
+      }
+    },
+    "visao": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "versaoSchema",
+        "tipo",
+        "geradoEm",
+        "proveniencia",
+        "fusoLeitura",
+        "nascimento",
+        "periodo",
+        "mapaNatal",
+        "profeccoes",
+        "eventos",
+        "transitosAtivos",
+        "detalhes"
+      ],
+      "properties": {
+        "versaoSchema": {
+          "const": "1.0"
+        },
+        "tipo": {
+          "type": "string",
+          "enum": [
+            "ano",
+            "mes",
+            "semana",
+            "dia"
+          ]
+        },
+        "geradoEm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proveniencia": {
+          "$ref": "#/$defs/proveniencia"
+        },
+        "fusoLeitura": {
+          "type": "string",
+          "minLength": 1
+        },
+        "nascimento": {
+          "$ref": "#/$defs/nascimento"
+        },
+        "periodo": {
+          "$ref": "#/$defs/periodo"
+        },
+        "mapaNatal": {
+          "$ref": "#/$defs/mapa"
+        },
+        "profeccoes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "anuais",
+            "mensais"
+          ],
+          "properties": {
+            "anuais": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/profeccao"
+              }
+            },
+            "mensais": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/profeccao"
+              }
+            }
+          }
+        },
+        "eventos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evento"
+          }
+        },
+        "transitosAtivos": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/transitoAtivo"
+          }
+        },
+        "detalhes": {
+          "$ref": "#/$defs/detalhes"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "ano"
+              }
+            },
+            "required": [
+              "tipo"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "periodo": {
+                "required": [
+                  "anoAniversario"
+                ],
+                "type": "object"
+              },
+              "profeccoes": {
+                "properties": {
+                  "anuais": {
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "type": "array"
+                  },
+                  "mensais": {
+                    "minItems": 12,
+                    "maxItems": 12,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "detalhes": {
+                "required": [
+                  "retornoSolar",
+                  "meses"
+                ],
+                "properties": {
+                  "meses": {
+                    "minItems": 12,
+                    "maxItems": 12,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "mes"
+              }
+            },
+            "required": [
+              "tipo"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "periodo": {
+                "required": [
+                  "anoAniversario",
+                  "numeroMes",
+                  "totalMeses"
+                ],
+                "type": "object"
+              },
+              "profeccoes": {
+                "properties": {
+                  "anuais": {
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "type": "array"
+                  },
+                  "mensais": {
+                    "minItems": 1,
+                    "maxItems": 1,
+                    "type": "array"
+                  }
+                },
+                "type": "object"
+              },
+              "detalhes": {
+                "required": [
+                  "numeroMes",
+                  "totalMeses"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "semana"
+              }
+            },
+            "required": [
+              "tipo"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "periodo": {
+                "required": [
+                  "dataLocal"
+                ],
+                "type": "object"
+              },
+              "detalhes": {
+                "required": [
+                  "semanaCalendario"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "dia"
+              }
+            },
+            "required": [
+              "tipo"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "periodo": {
+                "required": [
+                  "dataLocal"
+                ],
+                "type": "object"
+              },
+              "detalhes": {
+                "required": [
+                  "horaInformada"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "dia"
+              },
+              "detalhes": {
+                "properties": {
+                  "horaInformada": {
+                    "const": true
+                  }
+                },
+                "required": [
+                  "horaInformada"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "tipo",
+              "detalhes"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "detalhes": {
+                "required": [
+                  "mapaDoInstante"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "object"
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "tipo": {
+                "const": "dia"
+              },
+              "detalhes": {
+                "properties": {
+                  "horaInformada": {
+                    "const": false
+                  }
+                },
+                "required": [
+                  "horaInformada"
+                ],
+                "type": "object"
+              }
+            },
+            "required": [
+              "tipo",
+              "detalhes"
+            ],
+            "type": "object"
+          },
+          "then": {
+            "properties": {
+              "detalhes": {
+                "not": {
+                  "required": [
+                    "mapaDoInstante"
+                  ],
+                  "type": "object"
+                }
+              }
+            },
+            "type": "object"
+          }
+        }
+      ]
+    },
+    "documentoNatal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "versaoSchema",
+        "tipo",
+        "geradoEm",
+        "proveniencia",
+        "nascimento",
+        "mapaNatal"
+      ],
+      "properties": {
+        "versaoSchema": {
+          "const": "1.0"
+        },
+        "tipo": {
+          "const": "natal"
+        },
+        "geradoEm": {
+          "type": "string",
+          "minLength": 1
+        },
+        "proveniencia": {
+          "$ref": "#/$defs/proveniencia"
+        },
+        "nascimento": {
+          "$ref": "#/$defs/nascimento"
+        },
+        "mapaNatal": {
+          "$ref": "#/$defs/mapa"
+        }
+      }
+    }
+  }
+}

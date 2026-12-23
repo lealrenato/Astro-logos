@@ -1,0 +1,9 @@
+{
+  "nome": "Pessoa de Exemplo",
+  "data": "1990-05-15",
+  "hora": "14:30",
+  "fuso": "America/Sao_Paulo",
+  "latitude": -23.5505,
+  "longitude": -46.6333,
+  "local": "São Paulo, SP"
+}
