@@ -203,7 +203,11 @@ export function localDayStart(date: string, timezone: string): number {
 
 export function addDaysToDate(date: string, days: number): string {
   assertDateString(date);
-  return DateTime.fromISO(date, { zone: 'UTC' }).plus({ days }).toISODate()!;
+  const result = DateTime.fromISO(date, { zone: 'UTC' }).plus({ days }).toISODate()!;
+  if (!isValidDateString(result)) {
+    throw new Error(`Data inválida: "${date}" está fora do intervalo suportado.`);
+  }
+  return result;
 }
 
 export function localDayRange(date: string, timezone: string): { startMs: number; endMs: number; nextDate: string } {

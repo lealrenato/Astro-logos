@@ -45,6 +45,10 @@ describe('ficha de nascimento', () => {
     expect(birth.place).toBe('São Paulo, SP');
   });
 
+  it('rejeita nascimento no futuro', () => {
+    expect(() => normalizeBirth({ ...baseBirth, date: '2090-05-15' })).toThrow(/não pode estar no futuro/);
+  });
+
   it('exige os campos obrigatórios', () => {
     expect(() => parseBirthInput({ data: '1990-05-15' })).toThrow(/Ficha de nascimento inválida/);
     expect(() =>

@@ -45,6 +45,12 @@ describe('CLI astrologos', () => {
     expect(doc.mapaNatal.corpos).toHaveLength(10);
   });
 
+  it.each(['--local-lat', '--local-lon'])('recusa %s sem a outra coordenada', (opcao) => {
+    const result = runCli(['dia', '--nascimento', birthFile, opcao, '10', '--stdout']);
+    expect(result.status).toBe(1);
+    expect(result.stderr).toContain('Informe --local-lat e --local-lon juntos.');
+  });
+
   it('natal --prompt imprime apenas o prompt', () => {
     const stdout = runCliOk(['natal', '--nascimento', birthFile, '--prompt']);
     expect(stdout.startsWith('# Leitura astrológica — Mapa natal')).toBe(true);

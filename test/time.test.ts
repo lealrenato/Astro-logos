@@ -136,3 +136,9 @@ describe('janelas locais e DST', () => {
     expect(roundToSecond(1500)).toBe(2000);
   });
 });
+
+describe('limite do calendário', () => {
+  it('recusa o dia seguinte a 9999-12-31 citando a data informada', () => {
+    expect(() => localDayRange('9999-12-31', 'UTC')).toThrow('Data inválida: "9999-12-31"');
+  });
+});

@@ -96,6 +96,9 @@ function buildContext(options: CommonInputOptions): AstroContext {
   const provider = createProvider();
 
   const hasLocationOverride = options.localLat !== undefined || options.localLon !== undefined;
+  if ((options.localLat === undefined) !== (options.localLon === undefined)) {
+    throw new Error('Informe --local-lat e --local-lon juntos.');
+  }
   const returnLocation = {
     latitude: options.localLat ?? birth.latitude,
     longitude: options.localLon ?? birth.longitude,

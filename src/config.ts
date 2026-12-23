@@ -70,6 +70,9 @@ export function parseBirthInput(data: unknown): BirthInput {
 
 export function normalizeBirth(input: BirthInput): NormalizedBirth {
   const parsed = parseLocalDateTime(input.date, input.time, input.timezone, input.utcOffsetMinutes);
+  if (parsed.ms > Date.now()) {
+    throw new Error('A data de nascimento não pode estar no futuro.');
+  }
   return {
     name: input.name,
     instantMs: parsed.ms,

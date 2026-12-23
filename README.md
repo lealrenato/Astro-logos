@@ -68,7 +68,7 @@ Específicas:
 | Comando | Opção | Descrição |
 | --- | --- | --- |
 | `ano` | `--ano <aaaa>` | Ano de aniversário que inicia o ano solar (quatro dígitos). |
-| `ano`, `dia` | `--local-lat <graus>`, `--local-lon <graus>`, `--local-nome <nome>` | Sobrescrevem o local do mapa do retorno solar (e do mapa do instante no `dia`). Padrão: local de nascimento. |
+| `ano`, `dia` | `--local-lat <graus>`, `--local-lon <graus>`, `--local-nome <nome>` | Sobrescrevem o local do mapa do retorno solar (e do mapa do instante no `dia`). Latitude e longitude devem ser informadas juntas. Padrão: local de nascimento. |
 | `mes`, `semana`, `dia` | `--data <aaaa-mm-dd>` | Data de referência. Padrão: hoje no fuso de leitura. |
 | `dia` | `--hora <hh:mm[:ss]>` | Hora local para gerar o mapa do instante. |
 | `dia` | `--utc-offset <minutos>` | Desambigua horas locais repetidas no fim do horário de verão (ex.: `-240` ou `-300`). |
@@ -103,7 +103,8 @@ O servidor escuta por padrão em `127.0.0.1:3000`. É possível alterar com `HOS
 - **Recortes**: mapa natal, ano solar (com os 12 meses), mês solar, semana e dia (com hora opcional para o mapa do instante).
 - **Local do retorno solar / do mapa do instante**: por padrão o local de nascimento; pode ser alterado em um segundo mapa e busca.
 - **Fuso de leitura** e opções de local em “Opções avançadas”.
-- **Resultados** em quatro abas:
+- **Resultados** em cinco abas:
+  - **Leitura** (aberta por padrão): interpretação em linguagem simples (veja [Leitura em linguagem simples](#leitura-em-linguagem-simples)).
   - **Mapa astral**: roda zodiacal em SVG com signos, casas Whole Sign, planetas, graus, movimento retrógrado, ângulos (ASC/DSC/MC/FC) e aspectos coloridos. No ano solar há seletor entre mapa natal e retorno solar; no dia com hora, também o mapa do instante. Cada mapa pode ser baixado em **SVG** ou **PDF** (página A4).
   - **Resumo**: período, profecções, retorno solar, meses em acordeão, mapa do instante, planetas, ângulos, casas, aspectos, eventos exatos e trânsitos ativos.
   - **JSON**: documento completo formatado, com copiar e baixar.
@@ -153,6 +154,7 @@ Exemplo em [`examples/ficha-exemplo.json`](examples/ficha-exemplo.json):
 ```
 
 - `data` (`aaaa-mm-dd`), `hora` (`hh:mm` ou `hh:mm:ss`), `fuso` (IANA), `latitude` e `longitude` são obrigatórios; `nome` e `local` são opcionais.
+- O nascimento não pode estar no futuro.
 - A hora de nascimento é obrigatória e deve ser exata. `latitude` precisa estar entre -89.5 e 89.5; `longitude`, entre -180 e 180.
 - `utcOffsetMinutes` (opcional, em minutos) permite desambiguar uma hora de nascimento repetida no fim do horário de verão. Sem ele, uma hora ambígua é rejeitada.
 - Horários inexistentes (saltos do horário de verão) são sempre rejeitados com mensagem explícita.
