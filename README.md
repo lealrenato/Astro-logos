@@ -4,6 +4,22 @@ Mapa astrológico em português do Brasil, com **leitura em linguagem simples**,
 
 O recorte central é o **ano solar** — do retorno solar exato até o próximo retorno —, dividido em 12 meses solares iguais (1/12 do ano), alinhados à profecção mensal. A partir dele são derivados a semana de calendário (segunda a domingo) e o dia local (00:00–24:00), com hora opcional para gerar o mapa do instante.
 
+## Telas
+
+Os prints usam dados fictícios (a ficha de [`examples/ficha-exemplo.json`](examples/ficha-exemplo.json)).
+
+**Formulário e resultado do ano civil**
+
+![Formulário preenchido e leitura do ano civil, com botões de PDF e impressão](docs/tela-resultado.jpg)
+
+**Roda dupla: mapa natal por dentro, céu do mês por fora**
+
+![Roda zodiacal dupla do mês de janeiro](docs/roda-dupla.jpg)
+
+**Leitura do mês: Amor, Dinheiro e Trabalho**
+
+![Blocos de Amor, Dinheiro e Trabalho e os principais trânsitos do mês](docs/leitura-mes.jpg)
+
 ## Requisitos e instalação
 
 - Node.js 20 ou superior (desenvolvido e testado com Node 26).
