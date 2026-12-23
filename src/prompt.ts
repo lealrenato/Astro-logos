@@ -199,7 +199,7 @@ export function renderPeriodPrompt(view: ViewDto): string {
   if (view.detalhes.mapaDoInstante) {
     appendBlock(lines, renderInstantChart(view.detalhes.mapaDoInstante));
   }
-  appendBlock(lines, renderInstructions(`deste período (${view.tipo})`));
+  appendBlock(lines, renderInstructions(view.tipo === 'civil' ? 'do ano de janeiro a dezembro, com panorama e orientação mês a mês' : `deste período (${view.tipo})`));
   return `${lines.join('\n')}\n`;
 }
 

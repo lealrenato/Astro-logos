@@ -146,6 +146,8 @@ export function periodTypeLabel(tipo: string): string {
       return 'Mapa natal';
     case 'ano':
       return 'Ano solar';
+    case 'civil':
+      return 'Ano civil';
     case 'mes':
       return 'Mês solar';
     case 'semana':

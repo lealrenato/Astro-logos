@@ -182,6 +182,8 @@ export interface ChartData {
   bodies: BodyPosition[];
   angles: Record<AngleId, AnglePosition>;
   houses: House[];
+  /** Cúspides Placidus (casas 1 a 12); ausente em latitudes polares. */
+  placidus?: number[];
   aspects: NatalAspect[];
 }
 

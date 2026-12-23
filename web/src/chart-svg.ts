@@ -7,6 +7,8 @@ export interface ChartSvgOptions {
   title: string;
   subtitle?: string;
   summary?: string;
+  /** Segundo céu (do período), desenhado por fora do mapa principal (natal). */
+  outer?: ChartDto;
 }
 
 const CX = 500;
@@ -86,6 +88,11 @@ const ASPECT_STYLES: Record<string, AspectStyle> = {
 };
 const ASPECT_LEGEND_ORDER = ['conjuncao', 'sextil', 'quadratura', 'trigono', 'oposicao'];
 const FALLBACK_ASPECT_STYLE: AspectStyle = { label: 'aspecto', color: '#7a8294' };
+
+export function formatDegreeMinutes(degrees: number): string {
+  const total = Math.round(degrees * 60);
+  return `${Math.floor(total / 60)}°${String(total % 60).padStart(2, '0')}′`;
+}
 
 export interface PlanetPlacement {
   body: BodyDto;
@@ -229,6 +236,33 @@ export function layoutPlanets(chart: ChartDto): PlanetPlacement[] {
   });
 }
 
+/** Orbe das linhas entre o céu do período e o mapa natal. */
+const BIWHEEL_ORB = 3;
+const BIWHEEL_ASPECTS: Array<[string, number]> = [
+  ['conjunção', 0], ['sextil', 60], ['quadratura', 90], ['trígono', 120], ['oposição', 180],
+];
+
+export interface CrossAspect {
+  periodo: BodyDto;
+  natal: BodyDto;
+  aspecto: string;
+  orbe: number;
+}
+
+export function crossAspects(natal: ChartDto, outer: ChartDto): CrossAspect[] {
+  const found: CrossAspect[] = [];
+  for (const periodo of outer.corpos) {
+    for (const native of natal.corpos) {
+      const diff = Math.abs(normalize360(periodo.longitude - native.longitude + 180) - 180);
+      for (const [aspecto, angle] of BIWHEEL_ASPECTS) {
+        const orbe = Math.abs(diff - angle);
+        if (orbe <= BIWHEEL_ORB) found.push({ periodo, natal: native, aspecto, orbe });
+      }
+    }
+  }
+  return found;
+}
+
 export function chartHighlights(chart: ChartDto): string {
   const sun = chart.corpos.find((body) => body.corpo === 'Sol');
   const moon = chart.corpos.find((body) => body.corpo === 'Lua');
@@ -243,10 +277,21 @@ export function chartHighlights(chart: ChartDto): string {
 export function renderChartSvg(chart: ChartDto, options: ChartSvgOptions): string {
   const ascLongitude = chart.angulos.ascendente.longitude;
   const parts: string[] = [];
+  const placidus = chart.cuspidesPlacidus;
+  const houseSystem = placidus ? 'Placidus' : 'Whole Sign';
 
   const title = options.title;
   const subtitle = options.subtitle ?? '';
   const summary = options.summary ?? '';
+  const outer = options.outer;
+  // Na roda dupla os anéis internos encolhem para abrir espaço ao céu do período.
+  const rAspect = outer ? 178 : R_ASPECT;
+  const rAspectLine = outer ? 174 : R_ASPECT_LINE;
+  const rHouseNumber = outer ? 190 : R_HOUSE_NUMBER;
+  const rDot = outer ? 256 : R_PLANET_DOT;
+  const rLeader = outer ? 252 : R_PLANET_LEADER_END;
+  const rGlyph = outer ? 240 : R_PLANET_GLYPH;
+  const rLabel = outer ? 209 : R_PLANET_LABEL;
   const description = [
     title,
     subtitle,
@@ -274,7 +319,7 @@ export function renderChartSvg(chart: ChartDto, options: ChartSvgOptions): strin
     `<text x="56" y="56" font-size="12" font-weight="700" letter-spacing="0.14em" fill="#7c5a18">ASTROLOGOS · MAPA ASTRAL</text>`,
   );
   parts.push(
-    `<text x="944" y="56" text-anchor="end" font-size="11.5" font-weight="600" letter-spacing="0.08em" fill="#7c5a18">TROPICAL · WHOLE SIGN</text>`,
+    `<text x="944" y="56" text-anchor="end" font-size="11.5" font-weight="600" letter-spacing="0.08em" fill="#7c5a18">TROPICAL · ${houseSystem.toUpperCase()}</text>`,
   );
   const titleSize = fitFontSize(title, 32, 888, 18);
   parts.push(
@@ -355,13 +400,13 @@ export function renderChartSvg(chart: ChartDto, options: ChartSvgOptions): strin
 
   // Círculo dos aspectos
   parts.push(
-    `<circle cx="${CX}" cy="${CY}" r="${R_ASPECT}" fill="#f9f6ef" stroke="#d5cebf" stroke-width="1.2"/>`,
+    `<circle cx="${CX}" cy="${CY}" r="${rAspect}" fill="#f9f6ef" stroke="#d5cebf" stroke-width="1.2"/>`,
   );
 
-  // Cúspides das casas (Whole Sign)
-  for (const house of chart.casas) {
-    const angle = angleForLongitude(house.cuspide, ascLongitude);
-    const p1 = polar(R_ASPECT, angle);
+  // Cúspides das casas
+  for (const cusp of placidus ?? chart.casas.map((house) => house.cuspide)) {
+    const angle = angleForLongitude(cusp, ascLongitude);
+    const p1 = polar(rAspect, angle);
     const p2 = polar(R_SIGN_INNER, angle);
     parts.push(
       `<line x1="${fmt(p1.x)}" y1="${fmt(p1.y)}" x2="${fmt(p2.x)}" y2="${fmt(p2.y)}" stroke="#ddd6c8" stroke-width="0.9"/>`,
@@ -370,11 +415,13 @@ export function renderChartSvg(chart: ChartDto, options: ChartSvgOptions): strin
 
   // Números das casas
   for (const house of chart.casas) {
-    const angle = angleForLongitude(house.cuspide + 15, ascLongitude);
-    const center = polar(R_HOUSE_NUMBER, angle);
+    const start = placidus ? placidus[house.numero - 1] : house.cuspide;
+    const size = placidus ? normalize360(placidus[house.numero % 12] - start) : 30;
+    const angle = angleForLongitude(start + size / 2, ascLongitude);
+    const center = polar(rHouseNumber, angle);
     parts.push(
       `<g class="house" data-house="${house.numero}">` +
-        `<title>Casa ${house.numero} em ${escapeXml(house.signo)}</title>` +
+        `<title>Casa ${house.numero} em ${escapeXml(placidus ? SIGN_NAMES[Math.floor(start / 30)] : house.signo)}</title>` +
         `<circle cx="${fmt(center.x)}" cy="${fmt(center.y)}" r="${R_HOUSE_BADGE}" fill="#fffdf8" stroke="#d5cebf" stroke-width="1"/>` +
         `<text x="${fmt(center.x)}" y="${fmt(center.y)}" dy="0.35em" text-anchor="middle" font-size="12.5" font-weight="700" fill="#2f3a56">${house.numero}</text>` +
         `</g>`,
@@ -392,7 +439,7 @@ export function renderChartSvg(chart: ChartDto, options: ChartSvgOptions): strin
   for (const spec of angleSpecs) {
     const mathAngle = angleForLongitude(spec.angle.longitude, ascLongitude);
     const color = spec.tone === 'major' ? '#2f3a56' : '#8a6a2f';
-    const p1 = polar(R_ASPECT, mathAngle);
+    const p1 = polar(rAspect, mathAngle);
     const p2 = polar(R_ANGLE_LINE_END, mathAngle);
     parts.push(
       `<line x1="${fmt(p1.x)}" y1="${fmt(p1.y)}" x2="${fmt(p2.x)}" y2="${fmt(p2.y)}" stroke="${color}" stroke-width="${spec.tone === 'major' ? 1.8 : 1.5}" opacity="0.92"/>`,
@@ -410,7 +457,7 @@ export function renderChartSvg(chart: ChartDto, options: ChartSvgOptions): strin
 
   // Linhas dos aspectos
   const bodyByName = new Map(chart.corpos.map((body) => [body.corpo, body]));
-  for (const aspect of chart.aspectos) {
+  for (const aspect of outer ? [] : chart.aspectos) {
     const bodyA = bodyByName.get(aspect.corpoA);
     const bodyB = bodyByName.get(aspect.corpoB);
     if (!bodyA || !bodyB) continue;
@@ -425,6 +472,40 @@ export function renderChartSvg(chart: ChartDto, options: ChartSvgOptions): strin
     );
   }
 
+  for (const cross of outer ? crossAspects(chart, outer) : []) {
+    const style = ASPECT_STYLES[normalizeAspectKey(cross.aspecto)] ?? FALLBACK_ASPECT_STYLE;
+    const start = polar(R_ASPECT_LINE - 26, angleForLongitude(cross.periodo.longitude, ascLongitude));
+    const end = polar(R_ASPECT_LINE - 26, angleForLongitude(cross.natal.longitude, ascLongitude));
+    const dash = style.dash ? ` stroke-dasharray="${style.dash}"` : '';
+    parts.push(
+      `<line x1="${fmt(start.x)}" y1="${fmt(start.y)}" x2="${fmt(end.x)}" y2="${fmt(end.y)}" stroke="${style.color}" stroke-width="1.3" stroke-opacity="0.74" stroke-linecap="round"${dash} data-aspect="${cross.aspecto}">` +
+        `<title>${escapeXml(`${cross.periodo.corpo} do período em ${cross.aspecto} com ${cross.natal.corpo} natal (orbe ${formatOrb(cross.orbe)})`)}</title>` +
+        `</line>`,
+    );
+  }
+
+  // Céu do período, no anel externo
+  if (outer) {
+    parts.push(
+      `<circle cx="${CX}" cy="${CY}" r="261" fill="none" stroke="#c9973f" stroke-width="1.2"/>`,
+    );
+    for (const { body, trueAngle, displayAngle } of layoutPlanets({ ...outer, angulos: chart.angulos })) {
+      const dot = polar(R_SIGN_INNER - 12, trueAngle);
+      const lead = polar(319, displayAngle);
+      const glyphPos = polar(309, displayAngle);
+      const labelPos = polar(278, displayAngle);
+      parts.push(
+        `<g class="period-planet" data-body="${escapeXml(body.corpo)}">` +
+          `<title>${escapeXml(`${body.corpo} do período em ${body.posicaoFormatada}`)}</title>` +
+          `<line x1="${fmt(dot.x)}" y1="${fmt(dot.y)}" x2="${fmt(lead.x)}" y2="${fmt(lead.y)}" stroke="#c9973f" stroke-width="0.85"/>` +
+          `<circle cx="${fmt(dot.x)}" cy="${fmt(dot.y)}" r="2.3" fill="#a15c1f"/>` +
+          `<text x="${fmt(glyphPos.x)}" y="${fmt(glyphPos.y)}" dy="0.35em" text-anchor="middle" font-size="23" fill="#a15c1f" font-family="${GLYPH_FONT}">${glyphForBody(body.corpo)}</text>` +
+          `<text x="${fmt(labelPos.x)}" y="${fmt(labelPos.y)}" dy="0.35em" text-anchor="middle" font-size="11" font-weight="600" fill="#a15c1f">${formatDegreeMinutes(body.grauNoSigno)}${body.retrogrado ? ' R' : ''}</text>` +
+          `</g>`,
+      );
+    }
+  }
+
   // Ponto central discreto
   parts.push(`<circle cx="${CX}" cy="${CY}" r="2" fill="#c9973f" opacity="0.55"/>`);
 
@@ -432,8 +513,8 @@ export function renderChartSvg(chart: ChartDto, options: ChartSvgOptions): strin
   const placements = layoutPlanets(chart);
   for (const placement of placements) {
     const { body, trueAngle, displayAngle } = placement;
-    const truePoint = polar(R_PLANET_DOT, trueAngle);
-    const leaderEnd = polar(R_PLANET_LEADER_END, displayAngle);
+    const truePoint = polar(rDot, trueAngle);
+    const leaderEnd = polar(rLeader, displayAngle);
     parts.push(
       `<line x1="${fmt(truePoint.x)}" y1="${fmt(truePoint.y)}" x2="${fmt(leaderEnd.x)}" y2="${fmt(leaderEnd.y)}" stroke="#8d94a5" stroke-width="0.85" opacity="0.8"/>`,
     );
@@ -444,18 +525,18 @@ export function renderChartSvg(chart: ChartDto, options: ChartSvgOptions): strin
 
   for (const placement of placements) {
     const { body, displayAngle } = placement;
-    const glyphPos = polar(R_PLANET_GLYPH, displayAngle);
-    const labelPos = polar(R_PLANET_LABEL, displayAngle);
+    const glyphPos = polar(rGlyph, displayAngle);
+    const labelPos = polar(rLabel, displayAngle);
     const degree = body.grauFormatado || `${Math.floor(body.grauNoSigno)}°`;
     const motion = body.retrogrado ? 'retrógrado' : 'direto';
-    const titleText = `${body.corpo} em ${body.posicaoFormatada}, casa ${body.casa}, ${motion}`;
+    const titleText = `${body.corpo} em ${body.posicaoFormatada}, casa ${body.casaPlacidus ?? body.casa}, ${motion}`;
     const glyph = glyphForBody(body.corpo);
     const labelWidth = Math.max(degree.length * 6.4, body.signo.length * 5.2) + 4;
     const labelHeight = 25;
 
     const halo = `paint-order="stroke" stroke="#fffdf8" stroke-width="2.5" stroke-linejoin="round"`;
     parts.push(
-      `<g class="planet" data-body="${escapeXml(body.corpo)}" data-house="${body.casa}" data-retrograde="${body.retrogrado}" data-true-longitude="${fmt(body.longitude)}">` +
+      `<g class="planet" data-body="${escapeXml(body.corpo)}" data-house="${body.casaPlacidus ?? body.casa}" data-retrograde="${body.retrogrado}" data-true-longitude="${fmt(body.longitude)}">` +
         `<title>${escapeXml(titleText)}</title>` +
         `<rect x="${fmt(labelPos.x - labelWidth / 2)}" y="${fmt(labelPos.y - labelHeight / 2)}" width="${fmt(labelWidth)}" height="${labelHeight}" rx="6" fill="#fffdf8" fill-opacity="0.86"/>` +
         `<circle cx="${fmt(glyphPos.x)}" cy="${fmt(glyphPos.y)}" r="14" fill="#fffdf8" fill-opacity="0.84"/>` +
@@ -464,10 +545,19 @@ export function renderChartSvg(chart: ChartDto, options: ChartSvgOptions): strin
           ? `<text x="${fmt(glyphPos.x + 12)}" y="${fmt(glyphPos.y - 9)}" dy="0.35em" text-anchor="middle" font-size="10" font-weight="700" fill="#a15c1f" ${halo}>R</text>`
           : '') +
         `<text x="${fmt(labelPos.x)}" y="${fmt(labelPos.y - 2)}" text-anchor="middle" font-size="12" font-weight="600" fill="#1f2533" ${halo}>${escapeXml(degree)}</text>` +
-        `<text x="${fmt(labelPos.x)}" y="${fmt(labelPos.y + 10)}" text-anchor="middle" font-size="9.5" fill="#5f6675" ${halo}>${escapeXml(body.signo)}</text>` +
+        (outer ? '' : `<text x="${fmt(labelPos.x)}" y="${fmt(labelPos.y + 10)}" text-anchor="middle" font-size="9.5" fill="#5f6675" ${halo}>${escapeXml(body.signo)}</text>`) +
         `</g>`,
     );
   }
+
+  // Graus das cúspides Placidus (os ângulos têm rótulo próprio)
+  (placidus ?? []).forEach((cusp, index) => {
+    if (index % 3 === 0) return;
+    const position = polar(R_ANGLE_LABEL, angleForLongitude(cusp, ascLongitude));
+    parts.push(
+      `<text class="cusp" x="${fmt(position.x)}" y="${fmt(position.y)}" dy="0.35em" text-anchor="middle" font-size="10.5" fill="#5f6675">${formatDegreeMinutes(cusp % 30)}</text>`,
+    );
+  });
 
   // Rótulos externos dos ângulos
   for (const spec of angleSpecs) {
@@ -515,7 +605,7 @@ export function renderChartSvg(chart: ChartDto, options: ChartSvgOptions): strin
   }
 
   parts.push(
-    `<text x="${CX}" y="1116" text-anchor="middle" font-size="11" fill="#8a8f9c">Casas Whole Sign · zodíaco tropical · gerado localmente por Astrologos</text>`,
+    `<text x="${CX}" y="1116" text-anchor="middle" font-size="11" fill="#8a8f9c">Casas ${houseSystem} · zodíaco tropical · gerado localmente por Astrologos</text>`,
   );
 
   parts.push('</svg>');

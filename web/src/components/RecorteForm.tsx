@@ -21,6 +21,7 @@ export interface RecorteFormProps {
 
 const RECORTE_OPTIONS: Array<{ tipo: TipoRecorte; label: string; description: string }> = [
   { tipo: 'ano', label: 'Ano solar', description: 'Do retorno solar ao próximo, com os 12 meses.' },
+  { tipo: 'civil', label: 'Ano civil', description: 'O ano escolhido, mês a mês ou semana a semana.' },
   { tipo: 'mes', label: 'Mês solar', description: 'O mês solar que contém a data escolhida.' },
   { tipo: 'semana', label: 'Semana', description: 'Semana de segunda a domingo, recortada ao ano solar.' },
   { tipo: 'dia', label: 'Dia', description: 'Eventos e trânsitos do dia; hora opcional para o mapa do instante.' },
@@ -105,6 +106,38 @@ export function RecorteForm({
             O ano solar começa no retorno solar do ano escolhido. Se o retorno ainda não ocorreu neste ano, o
             recorte começa no retorno do ano anterior.
           </p>
+          {errors.ano ? <p className="field-error">{errors.ano}</p> : null}
+        </div>
+      ) : null}
+
+      {values.tipo === 'civil' ? (
+        <div className="field">
+          <label htmlFor="recorte-divisao">Ver o ano</label>
+          <select
+            id="recorte-divisao"
+            value={values.divisao ?? 'meses'}
+            onChange={(event) => onChange({ ...values, divisao: event.target.value as 'meses' | 'semanas' })}
+          >
+            <option value="meses">Mês a mês</option>
+            <option value="semanas">Semana a semana</option>
+          </select>
+        </div>
+      ) : null}
+
+      {values.tipo === 'civil' ? (
+        <div className="field">
+          <label htmlFor="recorte-ano">Ano do calendário</label>
+          <input
+            id="recorte-ano"
+            type="number"
+            inputMode="numeric"
+            min={1900}
+            max={2200}
+            step={1}
+            value={values.ano}
+            aria-invalid={Boolean(errors.ano)}
+            onChange={(event) => onChange({ ano: event.target.value })}
+          />
           {errors.ano ? <p className="field-error">{errors.ano}</p> : null}
         </div>
       ) : null}

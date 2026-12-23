@@ -957,7 +957,7 @@ textarea {
   gap: 4px;
   padding: 4px;
   border: 1px solid var(--line);
-  border-radius: 999px;
+  border-radius: 20px;
   background: var(--surface-soft);
 }
 
@@ -1726,4 +1726,69 @@ textarea {
   display: block;
   margin-top: 6px;
   color: var(--muted);
+}
+
+.positions { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: 0.95rem; }
+.positions caption { text-align: left; font-weight: 700; padding-bottom: 0.5rem; }
+.positions th, .positions td { text-align: left; padding: 0.45rem 0.5rem; border-bottom: 1px solid #e7e0d2; }
+.positions thead th { font-size: 0.8rem; color: #5f6675; font-weight: 600; }
+.positions tbody th { font-weight: 600; }
+.reading-index { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0; padding: 0; list-style: none; }
+.reading-index a { display: inline-block; padding: 0.3rem 0.75rem; border: 1px solid #d5cebf; border-radius: 999px; font-size: 0.85rem; text-decoration: none; color: inherit; }
+
+.chart-select {
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-soft);
+  font: inherit;
+  font-weight: 650;
+}
+
+/* Impressão: só o título e a leitura. */
+@media print {
+  .hero,
+  .form-column,
+  .results-actions,
+  .tabs,
+  .reading-index,
+  .results-column > :not(.results-card) {
+    display: none !important;
+  }
+
+  body,
+  .app-shell,
+  .workspace,
+  .results-column,
+  .results-card {
+    display: block !important;
+    width: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    background: #fff !important;
+    box-shadow: none !important;
+  }
+
+  .reading-item,
+  .chart-wheel__canvas {
+    break-inside: avoid;
+  }
+
+  .result-section:has(.chart-wheel__canvas) + .result-section {
+    break-before: page;
+  }
+
+  .chart-wheel__canvas {
+    overflow: visible;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .chart-wheel__canvas svg {
+    min-width: 0 !important;
+    max-width: 150mm;
+    margin: 0 auto;
+  }
 }

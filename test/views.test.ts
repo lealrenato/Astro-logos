@@ -252,7 +252,8 @@ describe('visão mensal', () => {
     expect(month2.transitosAtivos.map(transitIdentity)).toEqual(
       yearMonth.transitosAtivos.map(transitIdentity),
     );
-    expect(month2.detalhes).toEqual({ numeroMes: 2, totalMeses: 12 });
+    expect(month2.detalhes).toMatchObject({ numeroMes: 2, totalMeses: 12 });
+    expect(month2.detalhes.mapaDoPeriodo!.instanteUtc).toBe(month2.periodo.inicioUtc);
   });
 
   it('rejeita data anterior ao nascimento', () => {

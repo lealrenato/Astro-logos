@@ -78,6 +78,14 @@ describe('SVG da roda zodiacal', () => {
     expect(svg).toContain('Casas Whole Sign · zodíaco tropical · gerado localmente por Astrologos');
   });
 
+  it('desenha a roda dupla com o natal por dentro e o período por fora', () => {
+    const natal = makeChart();
+    const svg = renderChartSvg(natal, { title: 'Roda dupla', outer: makeClusterChart() });
+    expect(svg.match(/class="planet"/g)).toHaveLength(natal.corpos.length);
+    expect(svg.match(/class="period-planet"/g)).toHaveLength(4);
+    expect(svg).toContain('Urano do período em');
+  });
+
   it('distribui planetas agrupados sem sobreposição e preserva a posição real', () => {
     const chart = makeClusterChart();
     const placements = layoutPlanets(chart);

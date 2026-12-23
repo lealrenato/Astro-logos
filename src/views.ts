@@ -284,6 +284,11 @@ export function buildYearView(ctx: AstroContext, anniversaryYear: number, store:
       mapa: chartToDto(timeline.solarReturnChart),
     },
     meses,
+    mapasDoRecorte: info.monthlyProfections.map((monthly) => ({
+      id: `solar-${String(monthly.number).padStart(2, '0')}`,
+      rotulo: `Mês solar ${monthly.number}`,
+      ...periodChart(ctx, monthly.startMs),
+    })),
   };
 
   return {
@@ -295,6 +300,57 @@ export function buildYearView(ctx: AstroContext, anniversaryYear: number, store:
     transitosAtivos: activeTransitsToDto(timeline.activeTransits, info.startMs, info.endMs, tz),
     detalhes: details,
   };
+}
+
+function periodChart(ctx: AstroContext, instantMs: number): NonNullable<DetailsDto['mapaDoPeriodo']> {
+  return {
+    instanteUtc: isoUtc(instantMs),
+    instanteLocal: isoLocal(instantMs, ctx.readingTimezone),
+    local: {
+      latitude: roundNumber(ctx.returnLocation.latitude, 6),
+      longitude: roundNumber(ctx.returnLocation.longitude, 6),
+      ...(ctx.returnLocation.place ? { nome: ctx.returnLocation.place } : {}),
+    },
+    mapa: chartToDto(buildChart(instantMs, ctx.returnLocation, ctx.provider, ctx.orbSettings)),
+  };
+}
+
+const MONTH_NAMES = [
+  'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
+  'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro',
+];
+
+/** Céu do dia 1º de cada mês do calendário (no ano do nascimento, a partir dele). */
+function calendarMonthCharts(ctx: AstroContext, year: number, startMs: number): NonNullable<DetailsDto['mapasDoRecorte']> {
+  return MONTH_NAMES.flatMap((rotulo, index) => {
+    const mm = String(index + 1).padStart(2, '0');
+    const lastDay = new Date(Date.UTC(year, index + 1, 0)).getUTCDate();
+    const tz = ctx.readingTimezone;
+    if (localDayRange(`${year}-${mm}-${lastDay}`, tz).endMs <= startMs) return [];
+    const instantMs = Math.max(localDayRange(`${year}-${mm}-01`, tz).startMs, startMs);
+    return [{ id: `mes-${mm}`, rotulo, ...periodChart(ctx, instantMs) }];
+  });
+}
+
+/** Céu do primeiro dia de cada semana (segunda a domingo), recortada ao ano do calendário. */
+function calendarWeekCharts(ctx: AstroContext, year: number, startMs: number): NonNullable<DetailsDto['mapasDoRecorte']> {
+  const tz = ctx.readingTimezone;
+  const iso = (day: number) => new Date(Date.UTC(year, 0, day)).toISOString().slice(0, 10);
+  const shortDate = (date: string) => `${date.slice(8, 10)}/${date.slice(5, 7)}`;
+  const mondayOffset = (new Date(Date.UTC(year, 0, 1)).getUTCDay() + 6) % 7;
+  const daysInYear = (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / 86_400_000;
+  const weeks: NonNullable<DetailsDto['mapasDoRecorte']> = [];
+  for (let monday = 1 - mondayOffset; monday <= daysInYear; monday += 7) {
+    const first = iso(Math.max(monday, 1));
+    const last = iso(Math.min(monday + 6, daysInYear));
+    if (localDayRange(last, tz).endMs <= startMs) continue;
+    weeks.push({
+      id: `sem-${String(weeks.length + 1).padStart(2, '0')}`,
+      rotulo: `${shortDate(first)} a ${shortDate(last)}`,
+      ...periodChart(ctx, Math.max(localDayRange(first, tz).startMs, startMs)),
+    });
+  }
+  return weeks;
 }
 
 function buildMonthViewFromInfo(
@@ -320,7 +376,7 @@ function buildMonthViewFromInfo(
     },
     eventos: eventsInRangeToDto(timeline.events, monthly.startMs, monthly.endMs, tz),
     transitosAtivos: activeTransitsToDto(timeline.activeTransits, monthly.startMs, monthly.endMs, tz),
-    detalhes: { numeroMes: monthly.number, totalMeses: 12 },
+    detalhes: { numeroMes: monthly.number, totalMeses: 12, mapaDoPeriodo: periodChart(ctx, monthly.startMs) },
   };
 }
 
@@ -425,12 +481,59 @@ export function buildWeekView(ctx: AstroContext, date: string, store: TimelineSt
     eventos: eventsInRangeToDto(timeline.events, periodStartMs, periodEndMs, tz),
     transitosAtivos: activeTransitsToDto(timeline.activeTransits, periodStartMs, periodEndMs, tz),
     detalhes: {
+      mapaDoPeriodo: periodChart(ctx, periodStartMs),
       semanaCalendario: {
         inicioUtc: isoUtc(week.startMs),
         fimUtc: isoUtc(week.endMs),
         inicioLocal: isoLocal(week.startMs, tz),
         fimLocal: isoLocal(week.endMs, tz),
       },
+    },
+  };
+}
+
+/** Ano do calendário (1º de janeiro a 31 de dezembro), que cruza dois anos solares. */
+export type CivilDivision = 'meses' | 'semanas';
+
+export function buildCivilYearView(
+  ctx: AstroContext,
+  year: number,
+  store: TimelineStore,
+  division: CivilDivision = 'meses',
+): ViewDto {
+  const tz = ctx.readingTimezone;
+  if (year < 1900 || year > 2200) throw new Error(`Ano inválido: "${year}". Use um ano entre 1900 e 2200.`);
+  const startMs = Math.max(localDayRange(`${year}-01-01`, tz).startMs, ctx.natal.instantMs);
+  const endMs = localDayRange(`${year}-12-31`, tz).endMs;
+  if (endMs <= ctx.natal.instantMs) throw new Error(`O ano ${year} é anterior ao nascimento.`);
+
+  const infos = solarYearsIntersectingRange(
+    startMs,
+    endMs,
+    ctx.natal,
+    ctx.natalAscSignIndex,
+    ctx.natalSunLongitude,
+    tz,
+    ctx.provider,
+  );
+  const events: EventDto[] = [];
+  const activeLists: ActiveTransitDto[][] = [];
+  for (const info of infos) {
+    const timeline = store.get(info);
+    events.push(...eventsInRangeToDto(timeline.events, startMs, endMs, tz));
+    activeLists.push(activeTransitsToDto(timeline.activeTransits, startMs, endMs, tz));
+  }
+
+  return {
+    ...baseFields(ctx),
+    tipo: 'civil',
+    periodo: makePeriodDto('civil', `Ano ${year} — janeiro a dezembro`, startMs, endMs, tz),
+    profeccoes: profectionsForYears(infos, startMs, endMs, tz),
+    eventos: sortEventsDto(events),
+    transitosAtivos: mergeActiveTransitDtos(activeLists),
+    detalhes: {
+      mapasDoRecorte:
+        division === 'semanas' ? calendarWeekCharts(ctx, year, startMs) : calendarMonthCharts(ctx, year, startMs),
     },
   };
 }
@@ -477,6 +580,10 @@ export function buildDayView(
   });
 
   const details: DetailsDto = { horaInformada: Boolean(options.hour) };
+
+  if (!options.hour) {
+    details.mapaDoPeriodo = periodChart(ctx, Math.round((periodStartMs + periodEndMs) / 2));
+  }
 
   if (options.hour) {
     const parsed = parseLocalDateTime(date, options.hour, tz, options.utcOffsetMinutes);

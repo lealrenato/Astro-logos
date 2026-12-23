@@ -1,4 +1,4 @@
-export type PeriodType = 'ano' | 'mes' | 'semana' | 'dia';
+export type PeriodType = 'ano' | 'civil' | 'mes' | 'semana' | 'dia';
 
 export interface InstantDto {
   instanteUtc: string;
@@ -58,11 +58,13 @@ export interface BodyDto extends PositionDto {
   retrogrado: boolean;
   latitudeEcliptica: number;
   casa: number;
+  casaPlacidus?: number;
 }
 
 export interface AngleDto extends PositionDto {
   angulo: string;
   casa: number;
+  casaPlacidus?: number;
 }
 
 export interface HouseDto {
@@ -91,6 +93,7 @@ export interface ChartDto {
     fundoDoCeu: AngleDto;
   };
   casas: HouseDto[];
+  cuspidesPlacidus?: number[];
   aspectos: AspectDto[];
 }
 
@@ -241,6 +244,10 @@ export interface DetailsDto {
     fimLocal: string;
   };
   mapaDoInstante?: InstantChartDto;
+  /** Céu do começo do período (meio do dia, no recorte diário sem hora). */
+  mapaDoPeriodo?: InstantDto & { local: LocalDto; mapa: ChartDto };
+  /** Um céu por mês ou semana (ano civil) ou por mês solar (ano solar). */
+  mapasDoRecorte?: Array<InstantDto & { id: string; rotulo: string; local: LocalDto; mapa: ChartDto }>;
   horaInformada?: boolean;
 }
 

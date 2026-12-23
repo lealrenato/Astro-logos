@@ -44,6 +44,7 @@ Todos os comandos exigem `--nascimento <arquivo>` com a ficha de nascimento.
 | --- | --- |
 | `natal` | Mapa natal em JSON e prompt de leitura do mapa natal. |
 | `ano [--ano <aaaa>]` | Ano solar completo (retorno solar a retorno solar), com 12 meses em `detalhes.meses`, prompt anual e 12 prompts mensais. Sem `--ano`, usa o ano corrente no fuso de leitura. |
+| `ano-civil [--ano <aaaa>]` | Ano do calendário (janeiro a dezembro), reunindo os dois anos solares que o cruzam. |
 | `mes [--data <aaaa-mm-dd>]` | Mês solar (1/12 do ano solar) que ocupa a maior parte do dia local informado. |
 | `semana [--data <aaaa-mm-dd>]` | Semana de calendário (segunda a domingo) recortada ao ano solar da data de referência. |
 | `dia [--data <aaaa-mm-dd>] [--hora <hh:mm[:ss]>] [--utc-offset <minutos>]` | Dia inteiro no fuso de leitura e, com `--hora`, o mapa do instante. |
@@ -194,6 +195,7 @@ Exemplo em [`examples/orbes-exemplo.json`](examples/orbes-exemplo.json). Os valo
 ### Base astrológica
 
 - **Zodíaco tropical geocêntrico**, longitudes eclípticas aparentes da data. A Lua é geocêntrica.
+- **Casas Placidus (mapa e leitura)**: a roda, a tabela de posições e a leitura usam Placidus quando definido (fora dos círculos polares). Um planeta a até 8° antes de um ângulo, ou 5° antes das demais cúspides, conta na casa seguinte. No JSON: `casaPlacidus` e `cuspidesPlacidus`. Profecções, trânsitos, eventos e prompts continuam em Whole Sign.
 - **Casas Whole Sign**: a casa 1 é o signo inteiro do Ascendente; as casas 1–12 são os 12 signos consecutivos a partir dele. Ascendente, Descendente, Meio do Céu e Fundo do Céu são calculados normalmente e usados como pontos de aspectos e trânsitos.
 - **Regência tradicional**: Áries/Marte, Touro/Vênus, Gêmeos/Mercúrio, Câncer/Lua, Leão/Sol, Virgem/Mercúrio, Libra/Vênus, Escorpião/Marte, Sagitário/Júpiter, Capricórnio/Saturno, Aquário/Saturno, Peixes/Júpiter.
 - **Aspectos maiores**: conjunção (0°), sextil (60°/300°), quadratura (90°/270°), trígono (120°/240°) e oposição (180°). Menores ficam fora do MVP.
@@ -213,7 +215,8 @@ Exemplo em [`examples/orbes-exemplo.json`](examples/orbes-exemplo.json). Os valo
 - **Mês (`mes --data`)**: retorna o bloco mensal do ano solar que ocupa a **maior parte do dia local** da data de referência. Em dia de virada, o mês escolhido é o que tem mais horas dentro daquele dia.
 - **Semana (`semana --data`)**: semana de calendário de **segunda a domingo** no fuso de leitura, recortada ao ano solar que contém a data de referência (início do dia local, ou o instante do nascimento se anterior). Pode atravessar uma virada de mês solar e mostrar **dois senhores mensais**; se atravessar o retorno solar, a semana é limitada ao ano solar da referência. `detalhes.semanaCalendario` guarda a semana completa de calendário, mesmo quando o período é recortado.
 - **Dia (`dia --data`)**: janela `[00:00, 24:00)` no fuso de leitura (23 h ou 25 h em dias de mudança de horário de verão). Se o dia atravessar o retorno solar, inclui os **dois anos solares** e as duas profecções (anual e mensal) vigentes, sem duplicar eventos ou trânsitos ativos. No dia do nascimento, a janela começa no instante do nascimento.
-- **Dia com `--hora`**: além do dia inteiro, gera `detalhes.mapaDoInstante` (planetas, Asc/MC, casas Whole Sign, aspectos) no local de retorno (ou no local de nascimento) e as profecções vigentes naquele instante. **Sem `--hora`, nenhum mapa de meio-dia arbitrário é calculado.**
+- **Dia com `--hora`**: além do dia inteiro, gera `detalhes.mapaDoInstante` (planetas, Asc/MC, casas Whole Sign, aspectos) no local de retorno (ou no local de nascimento) e as profecções vigentes naquele instante. Sem `--hora`, `detalhes.mapaDoPeriodo` traz o céu do meio do dia.
+- **Mapa do período**: `ano-civil`, `mes` e `semana` trazem em `detalhes.mapaDoPeriodo` o céu do começo do período, no local de retorno. Na interface, a aba Mapa astral abre nele (no ano solar, no retorno solar). Fora do mapa natal, a roda é dupla: planetas natais por dentro, céu do período por fora, com linhas para os aspectos entre os dois (orbe de 3°).
 - **DST**: horários locais inexistentes são rejeitados. Horários ambíguos (repetidos no fim do horário de verão) são rejeitados sem `--utc-offset` (ou `utcOffsetMinutes` na ficha) e resolvidos explicitamente com ele.
 
 ### Eventos e trânsitos
@@ -289,12 +292,13 @@ Os prompts apenas descrevem os fatos calculados; a interpretação é responsabi
 
 ## Leitura em linguagem simples
 
-A interface web abre na aba **Leitura**, com uma interpretação para quem não conhece astrologia. Ela é montada por `src/interpretation.ts` a partir dos fatos calculados, com textos fixos e sem chamadas a LLM. Para mudar o tom ou o conteúdo, edite os textos desse arquivo. O CLI não mostra essa leitura.
+A interface web abre na aba **Leitura**, com uma interpretação em 12 temas (`src/temas.ts`) para quem não conhece astrologia. Ela é montada por `src/interpretation.ts` a partir dos fatos calculados, com textos fixos e sem chamadas a LLM. Para mudar o tom ou o conteúdo, edite os textos desse arquivo. O CLI não mostra essa leitura.
 
 ## Limitações do MVP
 
 - Apenas zodíaco tropical geocêntrico, casas Whole Sign e regência tradicional.
-- Sem Placidus/Koch ou outros sistemas de casas.
+- Sem Koch ou outros sistemas de casas além de Whole Sign e Placidus.
+- Sem Lilith (Lua Negra).
 - Sem Chiron, asteroides, nodos lunares, eclipses, aspectos menores ou trânsitos diários da Lua.
 - Sem chamada integrada a LLM: a interface e o CLI entregam apenas fatos e prompts.
 - A interface web gera a roda zodiacal em SVG e permite baixá-la em SVG ou PDF; não há outros estilos visuais de mapa.
@@ -317,3 +321,13 @@ A API pública também pode ser usada diretamente em TypeScript a partir de [`sr
 ## Proveniência
 
 Cada JSON inclui `proveniencia` com o nome e a versão da efemeride, o identificador do conjunto de regras (`tropical-geocentrico-whole-sign-regencia-tradicional-v1`), os orbes efetivamente aplicados e as versões de fuso horário/ICU do runtime. Os testes verificam, entre outros pontos, Ascendente/MC geometricamente, retorno solar, profecções, janelas de orbes, DST e o schema JSON.
+
+A leitura do **ano civil** é organizada só pelos 12 meses do calendário (foco do mês e principais trânsitos), sem os temas natais; para eles, gere o **Mapa natal**.
+
+Cada mês tem a própria roda (`detalhes.mapasDoRecorte`): o céu do dia 1º no ano civil, ou do começo de cada mês solar no ano solar. No ano civil ela aparece na leitura e na aba Mapa astral.
+
+O ano civil também pode ser visto **semana a semana** (segunda a domingo, recortadas ao ano), com uma roda e um texto por semana: escolha em *Ver o ano* na interface ou use `ano-civil --semanas` no terminal.
+
+Cada mês ou semana do ano civil traz blocos de **Amor**, **Dinheiro** e **Trabalho** (textos fixos em `src/areas.ts`).
+
+No topo do resultado, **Gerar PDF** baixa a leitura (com a roda de cada mês ou semana) e **Imprimir** manda a leitura para a impressora. O arquivo se chama `mapa astrologos <primeiro nome> <mensal|semanal|anual|diario|natal>.pdf`.

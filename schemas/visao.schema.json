@@ -299,6 +299,11 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 12
+        },
+        "casaPlacidus": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
         }
       }
     },
@@ -366,6 +371,11 @@
           ]
         },
         "casa": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "casaPlacidus": {
           "type": "integer",
           "minimum": 1,
           "maximum": 12
@@ -554,6 +564,16 @@
           "items": {
             "$ref": "#/$defs/aspecto"
           }
+        },
+        "cuspidesPlacidus": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "exclusiveMaximum": 360
+          },
+          "minItems": 12,
+          "maxItems": 12
         }
       }
     },
@@ -1389,6 +1409,7 @@
           "type": "string",
           "enum": [
             "ano",
+            "civil",
             "mes",
             "semana",
             "dia"
@@ -1610,6 +1631,33 @@
         "mapaDoInstante": {
           "$ref": "#/$defs/mapaDoInstante"
         },
+        "mapasDoRecorte": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "rotulo", "instanteUtc", "instanteLocal", "local", "mapa"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1 },
+              "rotulo": { "type": "string", "minLength": 1 },
+              "instanteUtc": { "type": "string", "minLength": 1 },
+              "instanteLocal": { "type": "string", "minLength": 1 },
+              "local": { "$ref": "#/$defs/local" },
+              "mapa": { "$ref": "#/$defs/mapa" }
+            }
+          }
+        },
+        "mapaDoPeriodo": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["instanteUtc", "instanteLocal", "local", "mapa"],
+          "properties": {
+            "instanteUtc": { "type": "string", "minLength": 1 },
+            "instanteLocal": { "type": "string", "minLength": 1 },
+            "local": { "$ref": "#/$defs/local" },
+            "mapa": { "$ref": "#/$defs/mapa" }
+          }
+        },
         "horaInformada": {
           "type": "boolean"
         }
@@ -1640,6 +1688,7 @@
           "type": "string",
           "enum": [
             "ano",
+            "civil",
             "mes",
             "semana",
             "dia"

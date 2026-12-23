@@ -11,7 +11,7 @@ export interface StoredState {
   fusoLeitura: string;
 }
 
-const RECORTE_TYPES: TipoRecorte[] = ['natal', 'ano', 'mes', 'semana', 'dia'];
+const RECORTE_TYPES: TipoRecorte[] = ['natal', 'ano', 'civil', 'mes', 'semana', 'dia'];
 
 export function emptyBirth(): BirthFormValues {
   return {
@@ -95,6 +95,7 @@ export function parseStoredState(raw: unknown): StoredState {
   const fallbackRecorte = createDefaultRecorte(timezone);
   const recorte: RecorteFormValues = {
     tipo,
+    ...(recorteRaw.divisao === 'semanas' ? { divisao: 'semanas' as const } : {}),
     ano: stringValue(recorteRaw.ano, fallbackRecorte.ano) || fallbackRecorte.ano,
     data: stringValue(recorteRaw.data, fallbackRecorte.data) || fallbackRecorte.data,
     hora: stringValue(recorteRaw.hora),

@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
+import { houseFromCusps } from '../../../src/houses.js';
 import { downloadChartPdf, downloadChartSvg } from '../chart-export';
-import { chartHighlights, renderChartSvg } from '../chart-svg';
+import { chartHighlights, formatDegreeMinutes, renderChartSvg } from '../chart-svg';
 import { formatDateBR, formatLocalShort, formatTimeShort } from '../format';
 import type { ChartDto, NatalDocumentDto, ViewDto } from '../types';
 
@@ -62,23 +63,89 @@ function buildChartOptions(documento: NatalDocumentDto | ViewDto, fileBase: stri
     });
   }
 
+  if (detalhes.mapaDoPeriodo) {
+    const sky = detalhes.mapaDoPeriodo;
+    const label = PERIOD_LABELS[documento.tipo] ?? 'Mapa do período';
+    options.push({
+      id: 'periodo',
+      label,
+      filenameBase: `${fileBase}-mapa-do-periodo`,
+      title: `${label}${nameSuffix}`,
+      subtitle: `Céu de ${formatLocalShort(sky.instanteLocal)}${sky.local.nome ? ` — ${sky.local.nome}` : ''}`,
+      chart: sky.mapa,
+    });
+  }
+
+  for (const sky of detalhes.mapasDoRecorte ?? []) {
+    options.push({
+      id: sky.id,
+      label: sky.rotulo,
+      filenameBase: `${fileBase}-mapa-${sky.id}`,
+      title: `${sky.id.startsWith('sem-') ? 'Semana de' : 'Mapa de'} ${sky.rotulo.toLowerCase()}${nameSuffix}`,
+      subtitle: `Céu de ${formatLocalShort(sky.instanteLocal)}${sky.local.nome ? ` — ${sky.local.nome}` : ''}`,
+      chart: sky.mapa,
+    });
+  }
+
   return options;
+}
+
+/** Fora do mapa natal, a roda é dupla: natal por dentro, céu do período por fora. */
+function renderWheel(documento: NatalDocumentDto | ViewDto, option: ChartOption): string {
+  const outer = option.id === 'natal' ? undefined : option.chart;
+  return renderChartSvg(outer ? documento.mapaNatal : option.chart, {
+    title: option.title,
+    subtitle: option.subtitle,
+    summary: outer
+      ? 'Dentro (escuro): seu mapa natal · Fora (dourado): o céu do período'
+      : chartHighlights(option.chart),
+    ...(outer ? { outer } : {}),
+  });
+}
+
+/** Rodas dos meses, por id, para a aba Leitura. */
+export function monthlyWheels(documento: NatalDocumentDto | ViewDto): Map<string, string> {
+  const ids = new Set(documento.tipo === 'natal' ? [] : (documento.detalhes.mapasDoRecorte ?? []).map((m) => m.id));
+  return new Map(
+    buildChartOptions(documento, 'mapa')
+      .filter((option) => ids.has(option.id))
+      .map((option) => [option.id, renderWheel(documento, option)]),
+  );
+}
+
+const PERIOD_LABELS: Record<string, string> = {
+  civil: 'Mapa do ano',
+  mes: 'Mapa do mês',
+  semana: 'Mapa da semana',
+  dia: 'Mapa do dia',
+};
+
+function natalHouse(natal: ChartDto, longitude: number, signIndex: number): number {
+  return natal.cuspidesPlacidus
+    ? houseFromCusps(longitude, natal.cuspidesPlacidus)
+    : ((signIndex - natal.angulos.ascendente.indiceSigno + 12) % 12) + 1;
 }
 
 export function MapaView({ documento, fileBase }: MapaViewProps) {
   const options = useMemo(() => buildChartOptions(documento, fileBase), [documento, fileBase]);
-  const [selectedId, setSelectedId] = useState(options[0]?.id ?? 'natal');
+  const [selectedId, setSelectedId] = useState(
+    // Abre no mapa do recorte escolhido; o natal continua disponível no seletor.
+    () => {
+      // No ano civil, começa no mês ou semana atual (ou no primeiro); nos demais, no mapa do recorte.
+      if (documento.tipo === 'civil') {
+        const now = Date.now();
+        const started = (documento.detalhes.mapasDoRecorte ?? []).filter((m) => Date.parse(m.instanteUtc) <= now);
+        const inYear = now < Date.parse(documento.periodo.fimUtc);
+        const current = inYear ? started.at(-1)?.id : undefined;
+        return current ?? options[1]?.id ?? 'natal';
+      }
+      return ['instante', 'periodo', 'retorno'].find((id) => options.some((o) => o.id === id)) ?? 'natal';
+    },
+  );
   const [pdfState, setPdfState] = useState<'idle' | 'loading' | 'error'>('idle');
 
   const selected = options.find((option) => option.id === selectedId) ?? options[0];
-  const svg = useMemo(() => {
-    if (!selected) return '';
-    return renderChartSvg(selected.chart, {
-      title: selected.title,
-      subtitle: selected.subtitle,
-      summary: chartHighlights(selected.chart),
-    });
-  }, [selected]);
+  const svg = useMemo(() => (selected ? renderWheel(documento, selected) : ''), [selected, documento]);
 
   if (!selected) return null;
 
@@ -100,7 +167,20 @@ export function MapaView({ documento, fileBase }: MapaViewProps) {
   return (
     <div className="chart-panel">
       <div className="chart-panel__toolbar">
-        {options.length > 1 ? (
+        {options.length > 16 ? (
+          <select
+            className="chart-select"
+            aria-label="Mapa exibido"
+            value={selected.id}
+            onChange={(event) => handleSelect(event.target.value)}
+          >
+            {options.map((option) => (
+              <option key={option.id} value={option.id}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        ) : options.length > 1 ? (
           <div className="chart-picker" role="group" aria-label="Mapa exibido">
             {options.map((option) => (
               <button
@@ -152,8 +232,68 @@ export function MapaView({ documento, fileBase }: MapaViewProps) {
         </figcaption>
       </figure>
 
+      {selected.id !== 'natal' ? (
+        <table className="positions">
+          <caption>Céu do período sobre o seu mapa</caption>
+          <thead>
+            <tr>
+              <th scope="col">Planeta</th>
+              <th scope="col">Signo</th>
+              <th scope="col">Grau</th>
+              <th scope="col">Na sua casa</th>
+            </tr>
+          </thead>
+          <tbody>
+            {selected.chart.corpos.map((item) => (
+              <tr key={item.corpo}>
+                <th scope="row">
+                  {item.corpo}
+                  {item.retrogrado ? ' (R)' : ''}
+                </th>
+                <td>{item.signo}</td>
+                <td>{formatDegreeMinutes(item.grauNoSigno)}</td>
+                <td>{natalHouse(documento.mapaNatal, item.longitude, item.indiceSigno)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : null}
+
+      <table className="positions">
+        <caption>Seu mapa natal — {documento.mapaNatal.cuspidesPlacidus ? 'casas Placidus' : 'casas Whole Sign'}</caption>
+        <thead>
+          <tr>
+            <th scope="col">Planeta</th>
+            <th scope="col">Signo</th>
+            <th scope="col">Casa</th>
+            <th scope="col">Grau</th>
+          </tr>
+        </thead>
+        <tbody>
+          {[
+            ...documento.mapaNatal.corpos.map((item) => ({ name: item.corpo, retro: item.retrogrado, item })),
+            ...[
+              documento.mapaNatal.angulos.ascendente,
+              documento.mapaNatal.angulos.meioDoCeu,
+              documento.mapaNatal.angulos.descendente,
+              documento.mapaNatal.angulos.fundoDoCeu,
+            ].map((item) => ({ name: item.angulo, retro: false, item })),
+          ].map(({ name, retro, item }) => (
+            <tr key={name}>
+              <th scope="row">
+                {name}
+                {retro ? ' (R)' : ''}
+              </th>
+              <td>{item.signo}</td>
+              <td>{item.casaPlacidus ?? item.casa}</td>
+              <td>{formatDegreeMinutes(item.grauNoSigno)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
       <p className="chart-panel__hint">
-        Roda zodiacal em SVG com signos, casas Whole Sign, planetas, graus, movimento retrógrado, ângulos e aspectos. O
+        Roda zodiacal em SVG com signos, casas, planetas, graus, movimento retrógrado, ângulos e aspectos. O
         PDF é gerado em página A4 a partir do próprio SVG.
       </p>
     </div>

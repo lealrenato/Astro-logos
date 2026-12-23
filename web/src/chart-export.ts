@@ -12,7 +12,7 @@ export function downloadChartSvg(filename: string, svg: string): void {
   downloadText(filename, chartSvgDocument(svg), 'image/svg+xml');
 }
 
-async function rasterizeSvgToJpeg(svg: string): Promise<string> {
+export async function rasterizeSvgToJpeg(svg: string, scale = PDF_RASTER_SCALE): Promise<string> {
   if (typeof document === 'undefined' || typeof Image === 'undefined') {
     throw new Error('A exportação em PDF precisa ser feita no navegador.');
   }
@@ -37,8 +37,8 @@ async function rasterizeSvgToJpeg(svg: string): Promise<string> {
     });
 
     const canvas = document.createElement('canvas');
-    canvas.width = CHART_SVG_WIDTH * PDF_RASTER_SCALE;
-    canvas.height = CHART_SVG_HEIGHT * PDF_RASTER_SCALE;
+    canvas.width = CHART_SVG_WIDTH * scale;
+    canvas.height = CHART_SVG_HEIGHT * scale;
     const context = canvas.getContext('2d');
     if (!context) throw new Error('Canvas indisponível para gerar o PDF.');
     context.fillStyle = '#fffdf8';

@@ -22,6 +22,7 @@ import {
 } from '../time.js';
 import { DEFAULT_ORB_SETTINGS, type GeoLocation, type OrbSettings } from '../types.js';
 import {
+  buildCivilYearView,
   buildDayView,
   buildMonthView,
   buildNatalDocument,
@@ -76,6 +77,11 @@ const recorteSchema = z.discriminatedUnion('tipo', [
   z.object({
     tipo: z.literal('ano'),
     ano: z.number().int().min(1900).max(2200).optional(),
+  }),
+  z.object({
+    tipo: z.literal('civil'),
+    ano: z.number().int().min(1900).max(2200).optional(),
+    divisao: z.enum(['meses', 'semanas']).optional(),
   }),
   z.object({
     tipo: z.literal('mes'),
@@ -176,7 +182,7 @@ function classifyGenerationError(error: unknown): ApiError | undefined {
 }
 
 interface GenerateArtifacts {
-  tipo: 'natal' | 'ano' | 'mes' | 'semana' | 'dia';
+  tipo: 'natal' | 'ano' | 'civil' | 'mes' | 'semana' | 'dia';
   documento: unknown;
   prompts: {
     principal: string;
@@ -386,6 +392,15 @@ export function createApp(options: CreateAppOptions = {}): express.Express {
               prompt: 'prompt-ano.md',
               promptsMensais: months.map((month) => month.arquivo),
             },
+          };
+        } else if (recorte.tipo === 'civil') {
+          const year = recorte.ano ?? currentYearInZone(ctx.readingTimezone);
+          const view = buildCivilYearView(ctx, year, store, recorte.divisao);
+          artifacts = {
+            tipo: 'civil',
+            documento: view,
+            prompts: { principal: renderPeriodPrompt(view), arquivoPrincipal: 'prompt-ano-civil.md' },
+            arquivos: { json: 'ano-civil.json', prompt: 'prompt-ano-civil.md' },
           };
         } else if (recorte.tipo === 'mes') {
           const date = recorte.data ?? todayInZone(ctx.readingTimezone);

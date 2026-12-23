@@ -202,8 +202,11 @@ describe('App — formulário e geração', () => {
 
     // Aba Leitura é o padrão; Mapa astral: roda zodiacal natal + retorno solar
     expect(screen.getByRole('tab', { name: 'Leitura' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('heading', { name: 'Sua essência' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Identidade' })).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Mapa astral' }));
+    // Abre no mapa do recorte (retorno solar); o natal é escolhido no seletor.
+    expect(screen.getByRole('img', { name: 'Retorno solar 2026 — Pessoa de Exemplo' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Mapa natal' }));
     const natalWheel = screen.getByRole('img', { name: 'Mapa natal — Pessoa de Exemplo' });
     expect(natalWheel).toBeInTheDocument();
     expect(natalWheel).toHaveTextContent('Sol em Touro · Lua em Sagitário · Ascendente em Virgem');
@@ -446,10 +449,21 @@ describe('App — formulário e geração', () => {
       await screen.findByRole('heading', { level: 2, name: 'Mapa natal — Pessoa de Exemplo' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('tab', { name: 'Leitura' })).toHaveAttribute('aria-selected', 'true');
-    expect(screen.getByRole('heading', { name: 'Sua essência' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Identidade' })).toBeInTheDocument();
     await user.click(screen.getByRole('tab', { name: 'Mapa astral' }));
     expect(screen.getByRole('img', { name: 'Mapa natal — Pessoa de Exemplo' })).toBeInTheDocument();
     expect(screen.queryByRole('group', { name: 'Mapa exibido' })).not.toBeInTheDocument();
+
+    let printedAs = '';
+    const print = vi.spyOn(window, 'print').mockImplementation(() => {
+      printedAs = document.title;
+    });
+    await user.click(screen.getByRole('button', { name: 'Imprimir' }));
+    expect(print).toHaveBeenCalled();
+    expect(printedAs).toBe('mapa astrologos Pessoa natal');
+    expect(screen.getByRole('tab', { name: 'Leitura' })).toHaveAttribute('aria-selected', 'true');
+    expect(screen.getByRole('button', { name: 'Gerar PDF' })).toBeEnabled();
+    await user.click(screen.getByRole('tab', { name: 'Mapa astral' }));
 
     await user.click(screen.getByRole('button', { name: 'Baixar SVG' }));
     expect(mocks.downloadChartSvg).toHaveBeenCalledWith('mapa-natal.svg', expect.stringContaining('Casa 1'));

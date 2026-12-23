@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { Command } from 'commander';
 import {
+  buildCivilYearView,
   buildDayView,
   buildMonthView,
   buildNatalDocument,
@@ -220,6 +221,33 @@ addLocationOptions(
       })),
     ];
     writeArtifacts(options, `saida/ano-${year}`, artifacts, view, prompts.anual);
+  }),
+);
+
+addOutputOptions(
+  addInputOptions(
+    program
+      .command('ano-civil')
+      .description('gera um ano do calendário (janeiro a dezembro) e seu prompt')
+      .option('--ano <aaaa>', 'ano do calendário (padrão: ano atual)')
+      .option('--semanas', 'divide semana a semana em vez de mês a mês'),
+  ),
+).action((options: CommonInputOptions & { ano?: string; semanas?: boolean }) =>
+  runSafely(() => {
+    const ctx = buildContext(options);
+    const year = options.ano ? validateYearString(options.ano) : currentYearInZone(ctx.readingTimezone);
+    const view = buildCivilYearView(ctx, year, new TimelineStore(ctx), options.semanas ? 'semanas' : 'meses');
+    const prompt = renderPeriodPrompt(view);
+    writeArtifacts(
+      options,
+      `saida/ano-civil-${year}`,
+      [
+        { name: 'ano-civil.json', content: `${JSON.stringify(view, null, 2)}\n` },
+        { name: 'prompt-ano-civil.md', content: prompt },
+      ],
+      view,
+      prompt,
+    );
   }),
 );
 

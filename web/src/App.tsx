@@ -176,10 +176,10 @@ export default function App() {
       next.fusoLeitura = 'Fuso de leitura inválido. Use um nome IANA, como America/Sao_Paulo.';
     }
 
-    if (recorte.tipo === 'ano') {
+    if (recorte.tipo === 'ano' || recorte.tipo === 'civil') {
       const year = Number(recorte.ano);
       if (!recorte.ano.trim() || !Number.isInteger(year) || year < 1900 || year > 2200) {
-        next.ano = 'Informe um ano de aniversário entre 1900 e 2200.';
+        next.ano = 'Informe um ano entre 1900 e 2200.';
       }
     }
 
@@ -247,6 +247,7 @@ export default function App() {
   const buildRecorteRequest = (): RecorteRequest => {
     if (recorte.tipo === 'natal') return { tipo: 'natal' };
     if (recorte.tipo === 'ano') return { tipo: 'ano', ano: Number(recorte.ano) };
+    if (recorte.tipo === 'civil') return { tipo: 'civil', ano: Number(recorte.ano), ...(recorte.divisao === 'semanas' ? { divisao: recorte.divisao } : {}) };
     if (recorte.tipo === 'mes') return { tipo: 'mes', data: recorte.data };
     if (recorte.tipo === 'semana') return { tipo: 'semana', data: recorte.data };
     const hour = recorte.hora.trim();

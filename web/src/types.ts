@@ -32,7 +32,7 @@ export type {
   ViewDto,
 };
 
-export type TipoRecorte = 'natal' | 'ano' | 'mes' | 'semana' | 'dia';
+export type TipoRecorte = 'natal' | 'ano' | 'civil' | 'mes' | 'semana' | 'dia';
 
 export interface LocationValue {
   latitude: number | null;
@@ -55,6 +55,8 @@ export interface RecorteFormValues {
   ano: string;
   data: string;
   hora: string;
+  /** Só no ano civil. */
+  divisao?: 'meses' | 'semanas';
 }
 
 export interface GeocodeResult {
@@ -105,6 +107,7 @@ export interface BirthRequest {
 export type RecorteRequest =
   | { tipo: 'natal' }
   | { tipo: 'ano'; ano?: number }
+  | { tipo: 'civil'; ano?: number; divisao?: 'meses' | 'semanas' }
   | { tipo: 'mes'; data?: string }
   | { tipo: 'semana'; data?: string }
   | { tipo: 'dia'; data?: string; hora?: string; utcOffsetMinutes?: number };

@@ -31,6 +31,8 @@ export interface AngleLongitudes {
   mc: number;
   dsc: number;
   ic: number;
+  /** Obliquidade verdadeira da data, em graus (necessária para as casas Placidus). */
+  obliquity?: number;
 }
 
 export interface EphemerisProvider {
@@ -117,6 +119,7 @@ export class AstronomyEngineProvider implements EphemerisProvider {
       mc,
       dsc: normalize360(asc + 180),
       ic: normalize360(mc + 180),
+      obliquity: tilt.tobl,
     };
   }
 }

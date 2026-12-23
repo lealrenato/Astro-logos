@@ -1,3 +1,4 @@
+import { houseFromCusps } from './houses.js';
 import type { EphemerisProvider } from './ephemeris.js';
 import {
   ASPECT_DEFS,
@@ -121,7 +122,8 @@ export function chartToDto(chart: ChartData): ChartDto {
     cuspide: roundNumber(house.cusp, 6),
     cuspideFormatada: makePosition(house.cusp).positionText,
   }));
-  return {
+  const cusps = chart.placidus;
+  const dto: ChartDto = {
     corpos: chart.bodies.map((body) => bodyToDto(body, ascLongitude)),
     angulos: {
       ascendente: angleToDto(chart.angles.asc, ascLongitude),
@@ -132,6 +134,16 @@ export function chartToDto(chart: ChartData): ChartDto {
     casas: houses,
     aspectos: chart.aspects.map(aspectToDto),
   };
+  if (cusps) {
+    dto.cuspidesPlacidus = cusps.map((value) => roundNumber(value, 6));
+    for (const body of dto.corpos) body.casaPlacidus = houseFromCusps(body.longitude, cusps);
+    const angulos = dto.angulos;
+    angulos.ascendente.casaPlacidus = 1;
+    angulos.fundoDoCeu.casaPlacidus = 4;
+    angulos.descendente.casaPlacidus = 7;
+    angulos.meioDoCeu.casaPlacidus = 10;
+  }
+  return dto;
 }
 
 export function birthToDto(natal: NormalizedBirth): BirthDto {
